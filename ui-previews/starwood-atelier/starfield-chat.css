@@ -56,3 +56,15 @@
 
 #orbitPanel > .starfield-sparkles { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
 #orbitPanel > .orbit-head, #orbitPanel > .companion-layout, #orbitPanel > .orbit-foot { position:relative; z-index:1; }
+
+/* Feather the particle field into the nebula instead of exposing its canvas bounds. */
+#orbitParticles {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 81%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 81%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
