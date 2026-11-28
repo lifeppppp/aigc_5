@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from . import config, db, summarize
 from .bailian import stream_chat
+from .template_search import search_templates
 
 app = FastAPI(title='校园信息助手')
 db.init()
@@ -23,7 +24,7 @@ CHAT_SYSTEM = (
 @app.middleware('http')
 async def auth(request: Request, call_next):
     tok = (config.get().get('server') or {}).get('access_token')
-    if tok and request.url.path.startswith('/api') and not request.url.path.startswith('/api/starwood'):
+    if tok and request.url.path.startswith('/api') and not request.url.path.startswith(('/api/starwood', '/api/template-search')):
         if request.headers.get('x-token') != tok and request.query_params.get('token') != tok:
             return JSONResponse({'error': 'unauthorized'}, status_code=401)
     return await call_next(request)
@@ -89,6 +90,21 @@ async def chat(body: ChatIn):
 
     return StreamingResponse(gen(), media_type='text/event-stream',
                              headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
+
+
+class TemplateSearchIn(BaseModel):
+    query: str
+
+
+@app.post('/api/template-search')
+async def template_search(body: TemplateSearchIn):
+    try:
+        data = await search_templates(body.query)
+    except Exception:
+        return JSONResponse({'detail': '联网搜索暂时不可用，请稍后重试。'}, status_code=502)
+    if not data['results']:
+        return JSONResponse({'detail': '没有找到可用的网页来源，可以换一个关键词再试。'}, status_code=404)
+    return data
 
 
 @app.get('/api/conversations')

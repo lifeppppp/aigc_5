@@ -313,3 +313,30 @@ body[data-active-panel=sources] .companion-dock{display:none}
 .token-actions .token-primary{background:#476c52;border-color:#3d5f47;color:#fffdf5}
 .token-actions button[disabled]{opacity:.6;cursor:default}
 @media(max-width:720px){.token-card{padding:18px}.token-dialog{width:calc(100vw - 20px)}.token-head,.token-lead,.token-steps,.token-link,.token-field,.token-status,.token-warn,.token-actions{margin-left:18px;margin-right:18px}.token-link{margin-left:18px}}
+
+/* Ten weekly sticky notes */
+.notes-panel{padding:14px 0 16px}
+.notes-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 4px 24px}
+.notes-head h2{font:400 29px/1.45 "STSong","SimSun",serif;color:#516b54;margin:7px 0 5px}
+.notes-head p{margin:0;color:#9ca58f;font-size:12px;line-height:1.8}
+.notes-week{flex:none;font-size:10px;letter-spacing:1px;color:#9b8b6f;padding:8px 13px;border:1px solid #e6decd;border-radius:20px;background:#fffdf7a8}
+.notes-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 18px;padding:9px 4px 7px}
+.sticky-note{--note-bg:#f7edc9;--note-bg2:#f2e3b5;--note-edge:#e6d5a8;--note-ink:#6f6244;--note-muted:#b0a077;--note-placeholder:#b9ab85;position:relative;display:flex;flex-direction:column;min-height:158px;padding:17px 15px 10px;background:linear-gradient(150deg,var(--note-bg),var(--note-bg2));border:1px solid var(--note-edge);border-radius:3px 3px 7px 7px;box-shadow:0 9px 17px #79634214;transform:rotate(var(--tilt,0deg));transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.sticky-note:before{content:'';position:absolute;top:-8px;left:50%;width:54px;height:17px;transform:translateX(-50%) rotate(-2deg);background:#fffdf5ad;border-inline:1px solid #e7dbc247;box-shadow:0 1px 2px #8a74441a}
+.sticky-note:hover,.sticky-note:focus-within{transform:rotate(0) translateY(-3px);box-shadow:0 16px 25px #79634222;z-index:1}
+.sticky-note.tone-mint{--note-bg:#e8efda;--note-bg2:#dfeacc;--note-edge:#d2dfc0;--note-ink:#5f7055;--note-muted:#9aab8d;--note-placeholder:#a8b79b}
+.sticky-note.tone-sky{--note-bg:#e4edf1;--note-bg2:#d9e7ee;--note-edge:#cbdde6;--note-ink:#576f79;--note-muted:#91a8b1;--note-placeholder:#a0b4bc}
+.sticky-note.tone-rose{--note-bg:#f5e5e0;--note-bg2:#efd9d4;--note-edge:#e5cfc9;--note-ink:#79605b;--note-muted:#b39892;--note-placeholder:#bea59f}
+.sticky-note.tone-lilac{--note-bg:#ebe7f2;--note-bg2:#e2ddec;--note-edge:#d8d1e3;--note-ink:#655e77;--note-muted:#a29aae;--note-placeholder:#aca4b8}
+.note-index{font:9px/1 Georgia,serif;letter-spacing:2px;color:var(--note-muted)}
+.sticky-note textarea{flex:1;width:100%;min-height:86px;margin:5px 0 7px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:var(--note-ink);font:15px/1.9 "STSong","SimSun",serif;caret-color:var(--note-ink)}
+.sticky-note textarea::placeholder{color:var(--note-placeholder);opacity:.85}
+.note-meta{display:flex;justify-content:flex-end;padding-top:7px;border-top:1px dashed var(--note-edge);font-size:9px;letter-spacing:1px;color:var(--note-muted)}
+.notes-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:15px 4px 0;padding-top:13px;border-top:1px solid #e7e2d4;font-size:11px;color:#8a927f}
+.notes-foot #notesState{cursor:default}
+.notes-foot #notesState[data-tone=ok]{color:#5b7b63}
+.notes-foot #notesState[data-tone=error]{color:#a9503f;cursor:pointer}
+.notes-keep{flex:none;font-size:10px;letter-spacing:.5px;color:#a0a693}
+@media(max-width:820px){.notes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.notes-head{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:17px}.notes-head h2{font-size:25px}.notes-foot{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-width:360px){.notes-grid{grid-template-columns:1fr}.sticky-note{min-height:142px}}
+@media(prefers-reduced-motion:reduce){.sticky-note{transition:none}}

@@ -33,26 +33,44 @@
   const $ = s => document.querySelector(s);
   let loaded = false;
   let lastAuth = [];
+  const pendingAuth = new Map();
+  let authPollTimer = null;
 
   /* auto=1：授权页一打开就自己申请云端桌面。查询串是给授权页用的缓存版本号——
      星木这边升 sentinel.js 时，grant 页也要跟着换，否则浏览器还在跑旧版授权页。 */
   function openGrant(site) {
     if (!token()) { location.href = LOGIN; return; }
-    window.open(`${API}/grant?v=connect3#t=${encodeURIComponent(token())}`
-      + `&site=${encodeURIComponent(site)}&auto=1`, '_blank');
+    const back = encodeURIComponent(
+      `${location.origin === 'null' ? '' : location.origin}${location.pathname}${location.search}#sources`);
+    window.open(`${API}/grant?v=auto7#t=${encodeURIComponent(token())}`
+      + `&site=${encodeURIComponent(site)}&auto=1&back=${back}`, '_blank');
   }
 
   const pad = n => String(n).padStart(2, '0');
   const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-  function req(path) {
-    return fetch(API + path, { headers: { 'X-Client-Token': token() } })
+  function req(path, options = {}) {
+    const headers = Object.assign({ 'X-Client-Token': token() }, options.headers || {});
+    return fetch(API + path, Object.assign({}, options, { headers }))
       .then(r => {
         if (r.status === 401) throw new Error('令牌无效：请到「情报」页顶部粘贴管理员发给你自己的那把');
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       });
   }
+
+  /* 自动整理页复用同一套主机名、令牌和 401 处理 */
+  window.StarwoodIntelFeed = {
+    api: API,
+    token: () => token(),
+    feed: (limit = 20) => req('/api/feed?limit=' + Math.max(1, Math.min(Number(limit) || 20, 40))),
+    constraints: () => req('/api/constraints'),
+    saveConstraints: (constraints) => req('/api/constraints', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ constraints: Array.isArray(constraints) ? constraints : [] }),
+    }),
+  };
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -375,7 +393,85 @@
   /* 「连接」页的卡片原来只把人送去官网登录页（8010 的授权接口是 501 占位、
      /connections 恒空），自家浏览器里扫完码服务器永远看不见。这里把能被云端
      授权接管的站点改成走 8020：桌面登录一次，登录态落到自己的账号上。 */
-  const BRIDGE = [['chaoxing', 'chaoxing'], ['hdu', 'hdu-i'], ['hdu-erke', 'hdu-erke']];
+  const BRIDGE = [['chaoxing', 'chaoxing'], ['hdu', 'hdu-i'], ['hdu-erke', 'hdu-erke'], ['mooc', 'mooc'], ['pta', 'pta']];
+  const HDU_KEY = 'starwood.hduhelp.token';
+  function openCampusToken() {
+    if (window.StarwoodTokenUI) window.StarwoodTokenUI.open();
+    else $('#tokenShortcut')?.click();
+  }
+
+  /* 第二课堂的 PAT 不是手写的，是杭电助手网站生成的。token-ui.js 只有两句泛泛的
+     说明，这里补上真实按钮名和权限开关，省得人卡在「访问权限」和一次性复制上。 */
+  function enhanceCampusTokenDialog(dialog) {
+    if (!dialog || dialog.dataset.patGuide === '1') return;
+    dialog.dataset.patGuide = '1';
+    dialog.classList.add('sentinel-pat-rich');
+
+    const lead = dialog.querySelector('.token-lead');
+    if (lead) {
+      lead.textContent = '第二课堂不在网页里扫码，它用杭电助手的「个人访问令牌」读取校园数据。令牌由网站生成，不用你编写；按下面步骤登录、创建、复制，再粘贴到这里。';
+    }
+
+    const steps = dialog.querySelector('.token-steps');
+    if (steps) {
+      steps.className = 'token-steps pat-steps';
+      steps.innerHTML = `
+        <li><b>打开令牌页并登录。</b>点下方「去获取令牌」；先看到登录页是正常的，用「统一认证登录（推荐）」登录，钉钉 / 微信也可以，首次登录会自动创建账号。</li>
+        <li><b>填写「创建令牌」。</b>名称写「星木 · 第二课堂扫描」；到期时间默认 7 天，想少折腾就往后改，到期后需要重新生成。</li>
+        <li><b>选择「访问权限」。</b>打开右侧「动态全部用户权限」开关（含校园生活等普通权限，不含管理权限）；只想给最小权限，就展开「校园生活」勾选整组。</li>
+        <li><b>点「创建令牌」。</b>完整令牌只显示一次：先点「复制令牌」（或「下载」），再点「我已保存」。</li>
+        <li><b>回到这里粘贴。</b>粘贴以 <code>hduhelp_pat_</code> 开头的整串，点「验证并保存」，看到绿色「验证通过」就成功了。</li>`;
+      const hero = el('div', 'pat-hero');
+      hero.innerHTML = '<strong>令牌不用自己编写</strong><span>它是杭电助手网站生成的。你只需要：登录 → 创建 → 复制 → 回到这里粘贴。</span>';
+      steps.before(hero);
+      const sample = el('p', 'pat-sample');
+      sample.innerHTML = '网站生成的令牌长这样：<code>hduhelp_pat_...</code>，复制整串即可，不要手打。';
+      steps.after(sample);
+    }
+
+    const link = dialog.querySelector('.token-link');
+    if (link) {
+      link.textContent = '去获取令牌（新标签页打开）↗';
+      link.classList.add('pat-open');
+    }
+
+    const fields = el('details', 'pat-faq');
+    fields.innerHTML = `
+      <summary>令牌页每一栏怎么填？</summary>
+      <dl>
+        <dt>名称</dt><dd>随便起，建议「星木 · 第二课堂扫描」，以后好认。</dd>
+        <dt>到期时间（默认 7 天）</dt><dd>默认就是 7 天后。想用得久就改成更晚的日期；到期后重复本流程生成新令牌。</dd>
+        <dt>访问权限</dt><dd>打开「动态全部用户权限」最省事；只想给最小权限，就展开「校园生活」勾选整组。不要留空。</dd>
+        <dt>创建令牌 / 复制令牌 / 我已保存</dt><dd>点「创建令牌」后完整令牌只出现一次；先复制或下载，再点「我已保存」。</dd>
+      </dl>`;
+    const errors = el('details', 'pat-faq');
+    errors.innerHTML = `
+      <summary>验证失败或遇到报错怎么办？</summary>
+      <ul>
+        <li><b>格式不对：</b>要复制完整的一整串（以 hduhelp_pat_ 开头、没有空格），不要只复制一部分。</li>
+        <li><b>401 或「令牌无效 / 过期」：</b>回令牌页重新创建一个；旧令牌可在「我的 → 个人访问令牌」里撤销。</li>
+        <li><b>403 或「服务授权失败」：</b>令牌有效，但没给第二课堂所需权限。新建时打开「动态全部用户权限」，或展开「校园生活」勾选整组。</li>
+        <li><b>打开链接先看到登录页：</b>正常，登录后会自动回到「创建令牌」。</li>
+        <li><b>安全提醒：</b>令牌等于密码，不要发到聊天、群或截图里，只粘贴在这个弹窗。</li>
+      </ul>`;
+    const note = el('p', 'sentinel-pat-note',
+      '开启二课自动扫描后，该令牌会加密保存在你的星木扫描账号下，用于定时读取青春杭电·第二课堂的活动；点「清除令牌」即停止扫描并删除服务器副本。');
+    const actions = dialog.querySelector('.token-actions');
+    if (actions) {
+      actions.before(note);
+      note.after(fields);
+      fields.after(errors);
+    } else if (link) {
+      link.after(note);
+      note.after(fields);
+      fields.after(errors);
+    } else if (steps) {
+      steps.after(note);
+      note.after(fields);
+      fields.after(errors);
+    }
+  }
+
   function bridgeChaoxing() {
     const grid=$('#providerCards');
     const hdu=grid?.querySelector('[data-provider=hdu]');
@@ -393,8 +489,14 @@
       const btn = card && card.querySelector('button');
       if (!btn || btn.dataset.sentinel) return;
       btn.dataset.sentinel = '1';
-      btn.textContent = '连接 ↗';
-      btn.onclick = () => openGrant(site);
+      if (provider === 'hdu-erke') {
+        /* 第二课堂没有可接管的网页登录，它走杭电助手校园令牌（PAT） */
+        btn.textContent = '填写校园令牌 ↗';
+        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openCampusToken(); };
+      } else {
+        btn.textContent = '连接 ↗';
+        btn.onclick = () => openGrant(site);
+      }
       const box = card.querySelector('div') || card;
       /* learning-hub.js 的 refresh() 绑在 window focus 上，读的是 8010 那份恒空的
          connections——和它抢同一个节点永远抢不完，所以藏掉它，另起一行自己写 */
@@ -402,6 +504,19 @@
       if (dead) dead.style.display = 'none';
       box.append(el('span', 'intel-provider-state', '正在检查连接…'));
     });
+    /* 令牌弹窗由 token-ui.js 建好；这里只补引导和隐私说明，不改它的验证逻辑。
+       开启二课自动扫描后，8020 会在本人账号下再加密存一份，得让人知情。 */
+    enhanceCampusTokenDialog($('.token-dialog'));
+  }
+
+  function markAuthPending(site, ms) {
+    pendingAuth.set(site, Date.now() + (ms || 60000));
+  }
+  function isAuthPending(site) {
+    const until = pendingAuth.get(site) || 0;
+    if (until > Date.now()) return true;
+    pendingAuth.delete(site);
+    return false;
   }
 
   /* 卡片状态读 8020 的授权态；「检查连接状态」是 learning-hub.js 绑的，
@@ -417,13 +532,117 @@
       if(!a||!a.enabled){line.textContent='该来源尚未启用';button.disabled=true;card.classList.remove('is-connected');return;}
       button.disabled=false;
       const live = a.encrypted && a.status === 'ok';
-      line.textContent = live ? '已连接 · 已记住登录状态'
-        : (a.status === 'expired' || a.status === 'error') ? '连接已失效 · 点击连接重新登录'
-        : '未连接 · 点击连接完成登录';
+      if (live || a.status === 'expired' || a.status === 'error') pendingAuth.delete(site);
+      if (!live && isAuthPending(site) && a.status !== 'expired' && a.status !== 'error') {
+        line.textContent = '正在确认登录，约半分钟…';
+        line.classList.remove('ok');
+        card.classList.remove('is-connected');
+        return;
+      }
+      if (provider === 'hdu-erke' || a.source === 'hduhelp') {
+        button.textContent = a.encrypted ? '更新校园令牌 ↗' : '填写校园令牌 ↗';
+        line.textContent = live ? '已连接 · 校园令牌定时扫描'
+          : (a.status === 'expired' || a.status === 'error') ? '校园令牌失效 · 点击重新填写'
+          : a.encrypted ? '已保存令牌，等待首次同步'
+          : '未填写校园令牌 · 点击填写';
+      } else {
+        line.textContent = live ? '已连接 · 已记住登录状态'
+          : (a.status === 'expired' || a.status === 'error') ? '连接已失效 · 点击连接重新登录'
+          : '未连接 · 点击连接完成登录';
+      }
       line.classList.toggle('ok', live);
       card.classList.toggle('is-connected', live);
     });
   }
+
+  /* 校园令牌绑定/清除时同步给 8020：加密落库后才能进定时扫描。
+     token-ui.js 在验证通过、清除令牌、以及带令牌打开页面时都会广播这个事件。 */
+  async function refreshAuthCards() {
+    try { const auth = await req('/api/auth/status'); syncCards(auth.auth || []); } catch (e) {}
+  }
+
+  let lastScanSite = '';
+  let lastScanAt = 0;
+  async function runScan(site) {
+    if (lastScanSite === site && Date.now() - lastScanAt < 15000) return;
+    lastScanSite = site;
+    lastScanAt = Date.now();
+    try {
+      await fetch(API + '/api/scan/run', {
+        method: 'POST',
+        headers: { 'X-Client-Token': token(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site, mode: 'fast' }),
+      });
+    } catch (e) {}
+  }
+
+  function pollAuth(site, duration) {
+    const until = Date.now() + (duration || 90000);
+    if (authPollTimer) clearTimeout(authPollTimer);
+    const tick = async () => {
+      let auth = null;
+      try { auth = await req('/api/auth/status'); } catch (e) {}
+      if (auth) {
+        syncCards(auth.auth || []);
+        const row = (auth.auth || []).find(x => x.site === site);
+        if (row && row.encrypted && row.status === 'ok') {
+          pendingAuth.delete(site);
+          syncCards(auth.auth || []);
+          runScan(site);
+          return;
+        }
+        if (row && (row.status === 'expired' || row.status === 'error')) {
+          pendingAuth.delete(site);
+          syncCards(auth.auth || []);
+          return;
+        }
+      }
+      if (Date.now() < until) authPollTimer = setTimeout(tick, 2000);
+      else { authPollTimer = null; pendingAuth.delete(site); refreshAuthCards(); }
+    };
+    tick();
+  }
+  async function syncCampusToken(bound) {
+    if (!token()) return;
+    const headers = { 'X-Client-Token': token(), 'Content-Type': 'application/json' };
+    try {
+      if (!bound) {
+        await fetch(API + '/api/hduhelp/unbind', { method: 'POST', headers });
+        await refreshAuthCards();
+        return;
+      }
+      let pat = '';
+      try { pat = localStorage.getItem(HDU_KEY) || ''; } catch (e) {}
+      if (!pat) return;
+      const response = await fetch(API + '/api/hduhelp/bind', {
+        method: 'POST', headers, body: JSON.stringify({ token: pat }),
+      });
+      if (!response.ok) return;
+      const result = await response.json().catch(() => ({}));
+      await refreshAuthCards();
+      if (result.changed) {
+        await fetch(API + '/api/scan/run', {
+          method: 'POST', headers, body: JSON.stringify({ site: 'hdu-erke', mode: 'fast' }),
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+  addEventListener('starwood:token-changed', e => syncCampusToken(!!(e.detail && e.detail.bound)));
+
+  /* 授权页点「我登录好了」后立刻发来消息；星木不关页面，
+     后台把「正在确认」的卡片状态和最终结果接上。 */
+  addEventListener('message', (event) => {
+    let expected = '';
+    try { expected = new URL(API).origin; } catch (e) {}
+    if (!expected || event.origin !== expected) return;
+    const data = event.data;
+    if (!data || data.type !== 'sentinel-grant' || data.event !== 'submitted') return;
+    const site = BRIDGE.some(([, s]) => s === data.site) ? data.site : '';
+    if (!site) return;
+    markAuthPending(site, 90000);
+    if (lastAuth.length) syncCards(lastAuth);
+    pollAuth(site, 90000);
+  });
 
   function installRefresh() {
     const sources = $('#sourcesPanel');
@@ -448,6 +667,7 @@
           const data=await response.json().catch(()=>({}));
           if(!response.ok)throw Error(data.detail||'连接检查失败');
           scanStarted=scanStarted||data.scan_started;
+          (data.connections||[]).forEach(c=>{if(c.status==='checking')markAuthPending(c.site,60000);});
           const auth=await req('/api/auth/status');
           syncCards(auth.auth||[]);
           const count=(data.connections||[]).filter(x=>x.status==='connected').length;

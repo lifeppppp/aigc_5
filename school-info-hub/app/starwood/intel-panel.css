@@ -46,3 +46,42 @@
    卡片原本的 small 只会写「尚未连接」，这里换成 8020 的真实授权态 */
 .provider-card .intel-provider-state{display:block;margin:2px 0 0;font:10px/1.7 inherit;color:#8a6a2a}
 .provider-card .intel-provider-state.ok{color:#2f6a48}
+
+/* 第二课堂校园令牌创建引导（sentinel.js 注入，不改 Hank 的 token-ui.js） */
+.token-dialog.sentinel-pat-rich{width:min(610px,calc(100vw - 24px))}
+.sentinel-pat-rich .token-lead{line-height:1.8}
+.pat-hero{display:flex;flex-direction:column;gap:3px;margin:13px 24px 0;padding:11px 13px;border:1px solid #cfdcc4;border-radius:10px;background:#f1f6ea}
+.pat-hero strong{font-size:12px;color:#3d634c;letter-spacing:.3px}
+.pat-hero span{font-size:11px;line-height:1.7;color:#647563}
+.pat-steps{margin-top:12px;padding-left:0;list-style:none;counter-reset:patstep}
+.pat-steps li{position:relative;margin:0 0 8px;padding:0 0 0 27px;font-size:11.5px;line-height:1.8;color:#687767}
+.pat-steps li:last-child{margin-bottom:0}
+.pat-steps li::before{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:#e3ecdb;color:#476c52;font-size:10px;font-weight:700;line-height:18px;text-align:center;counter-increment:patstep;content:counter(patstep)}
+.pat-steps b{color:#465b4b;font-weight:600}
+.pat-steps code,.pat-sample code{padding:1px 5px;border:1px solid #dbe3ce;border-radius:4px;background:#eef2e6;color:#3f614d;font-size:10.5px}
+.pat-sample{margin:10px 24px 0;font-size:10.5px;line-height:1.7;color:#8a947f}
+.sentinel-pat-rich .token-link{margin-top:12px}
+.pat-faq{margin:10px 24px 0;border:1px solid #dfe5d4;border-radius:9px;background:#fbfaf2;overflow:hidden}
+.pat-faq summary{position:relative;padding:10px 30px 10px 12px;font-size:11.5px;font-weight:600;line-height:1.5;color:#526651;cursor:pointer;list-style:none}
+.pat-faq summary::-webkit-details-marker{display:none}
+.pat-faq summary::after{position:absolute;right:12px;top:7px;color:#8a9a83;font-size:15px;font-weight:400;content:'+'}
+.pat-faq[open] summary::after{content:'−'}
+.pat-faq summary:hover{background:#f3f6ea}
+.pat-faq dl,.pat-faq ul{margin:0;padding:0 12px 11px;font-size:11px;line-height:1.75;color:#747f6b}
+.pat-faq dl{display:grid;grid-template-columns:120px 1fr;gap:5px 10px}
+.pat-faq dt{font-weight:600;color:#526651}
+.pat-faq dd{margin:0}
+.pat-faq ul{padding-left:28px}
+.pat-faq li{margin:3px 0}
+.pat-faq b{color:#526651}
+.sentinel-pat-note{margin:10px 24px 0;padding:9px 11px;border:1px solid #e4dfc9;border-radius:8px;background:#f4f2e6;font-size:10.5px;line-height:1.7;color:#7e846f}
+.sentinel-pat-rich .token-field{margin-top:14px}
+@media(max-width:720px){
+  .token-dialog.sentinel-pat-rich{width:calc(100vw - 20px)}
+  .pat-hero{margin:11px 18px 0}
+  .pat-sample{margin:9px 18px 0}
+  .pat-faq{margin:9px 18px 0}
+  .sentinel-pat-note{margin:9px 18px 0}
+  .pat-faq dl{grid-template-columns:1fr;gap:2px}
+  .pat-faq dt{margin-top:5px}
+}

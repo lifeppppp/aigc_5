@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "categories": [
+    "全部",
+    "申请证明",
+    "评优奖助",
+    "学业事务",
+    "实习实践",
+    "计划总结"
+  ],
+  "templates": [
+    {
+      "file": "rudang-shenqingshu.docx",
+      "icon": "党",
+      "category": "申请证明",
+      "title": "入党申请书",
+      "desc": "写清个人情况、入党动机、思想学习与今后努力方向。",
+      "accent": "7b8f6a"
+    },
+    {
+      "file": "rutuan-shenqingshu.docx",
+      "icon": "团",
+      "category": "申请证明",
+      "title": "入团申请书",
+      "desc": "面向高校学生的入团申请，含认识、表现与努力方向。",
+      "accent": "7b8f6a"
+    },
+    {
+      "file": "youxiu-qinshi.docx",
+      "icon": "寝",
+      "category": "评优奖助",
+      "title": "优秀寝室申请书",
+      "desc": "从卫生、学风、关系、安全与特色五个方面展示寝室。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "guojia-jiangxuejin.docx",
+      "icon": "奖",
+      "category": "评优奖助",
+      "title": "国家奖学金申请书",
+      "desc": "突出学业成绩、科研竞赛、社会实践与综合表现。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "xiaoshi-jiangxuejin.docx",
+      "icon": "学",
+      "category": "评优奖助",
+      "title": "校级奖学金申请书",
+      "desc": "适合校级、院级奖学金，突出学业与综合表现。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "zhuxuejin.docx",
+      "icon": "助",
+      "category": "评优奖助",
+      "title": "助学金申请书",
+      "desc": "说明家庭情况、困难原因、在校表现与资金用途。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "youxiu-ganbu.docx",
+      "icon": "干",
+      "category": "评优奖助",
+      "title": "优秀学生干部申请书",
+      "desc": "展示岗位职责、组织经历、服务同学与学业平衡。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "sanhao-xuesheng.docx",
+      "icon": "优",
+      "category": "评优奖助",
+      "title": "三好学生申请书",
+      "desc": "从品德、学习、体育美育劳动与社会实践综合陈述。",
+      "accent": "b08a5a"
+    },
+    {
+      "file": "zhuanzhuanye.docx",
+      "icon": "转",
+      "category": "学业事务",
+      "title": "转专业申请书",
+      "desc": "说明转专业原因、对新专业的认识与学业规划。",
+      "accent": "6d8b9a"
+    },
+    {
+      "file": "fuxiu-shuangxuewei.docx",
+      "icon": "辅",
+      "category": "学业事务",
+      "title": "辅修/双学位申请表",
+      "desc": "写清申请项目、修读理由、时间安排与完成计划。",
+      "accent": "6d8b9a"
+    },
+    {
+      "file": "mianxiu.docx",
+      "icon": "免",
+      "category": "学业事务",
+      "title": "课程免修申请表",
+      "desc": "用先修课程、竞赛或证书说明免修依据。",
+      "accent": "6d8b9a"
+    },
+    {
+      "file": "huankao.docx",
+      "icon": "缓",
+      "category": "学业事务",
+      "title": "缓考申请表",
+      "desc": "说明缓考原因、证明材料与后续复习安排。",
+      "accent": "6d8b9a"
+    },
+    {
+      "file": "qingjia.docx",
+      "icon": "假",
+      "category": "学业事务",
+      "title": "请假条",
+      "desc": "标准学生请假条，含时间、事由、去向与安全承诺。",
+      "accent": "6d8b9a"
+    },
+    {
+      "file": "zaidu-zhengming.docx",
+      "icon": "证",
+      "category": "申请证明",
+      "title": "在读证明申请书",
+      "desc": "说明证明用途、需要包含的信息与领取方式。",
+      "accent": "7b8f6a"
+    },
+    {
+      "file": "dangan-zhuandi.docx",
+      "icon": "档",
+      "category": "申请证明",
+      "title": "档案转递（入档）申请书",
+      "desc": "用于学生档案转入、转出或归档的申请说明。",
+      "accent": "7b8f6a"
+    },
+    {
+      "file": "shixi-zhengming.docx",
+      "icon": "实",
+      "category": "实习实践",
+      "title": "实习证明",
+      "desc": "由实习单位填写的标准实习证明，含岗位与表现。",
+      "accent": "8a7b9a"
+    },
+    {
+      "file": "shixi-baogao.docx",
+      "icon": "报",
+      "category": "实习实践",
+      "title": "实习报告",
+      "desc": "按单位、岗位、内容、收获、问题与总结组织实习报告。",
+      "accent": "8a7b9a"
+    },
+    {
+      "file": "shehui-shijian.docx",
+      "icon": "践",
+      "category": "实习实践",
+      "title": "社会实践报告",
+      "desc": "含实践背景、过程、成果、反思与建议的完整报告。",
+      "accent": "8a7b9a"
+    },
+    {
+      "file": "zhiyuan-zhengming.docx",
+      "icon": "志",
+      "category": "实习实践",
+      "title": "志愿服务证明",
+      "desc": "记录服务时间、内容与表现，适合由组织方盖章。",
+      "accent": "8a7b9a"
+    },
+    {
+      "file": "xueqi-jihua.docx",
+      "icon": "计",
+      "category": "计划总结",
+      "title": "学期学习计划",
+      "desc": "把课程目标、每周安排、重点提升与检查节点写清楚。",
+      "accent": "a07a6a"
+    }
+  ]
+}

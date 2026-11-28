@@ -6,6 +6,7 @@
     ['dingtalk','钉钉','群通知 · 共享文件','https://www.dingtalk.com/'],
     ['chaoxing','学习通','课程通知 · 作业资料','https://passport2.chaoxing.com/login'],
     ['mooc','中国大学 MOOC','课程学习 · 截止提醒','https://www.icourse163.org/?forcelogin=true'],
+    ['pta','PTA 拼题A','编程题目集 · 截止提醒','https://pintia.cn/'],
     ['hdu','杭电官网','校园公告 · 教学信息','https://sso.hdu.edu.cn/'],
     ['hdu-student','杭电学生','微信小程序 · 校园事务','']
   ];
