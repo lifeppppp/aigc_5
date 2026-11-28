@@ -30,12 +30,15 @@
     return response.json();
   }
   providers.forEach(([id,name,desc,url],index)=>{
-    const card=document.createElement('article');card.className='provider-card';
+    const pending=id==='dingtalk';
+    const card=document.createElement('article');card.className='provider-card'+(pending?' is-pending':'');
     card.innerHTML='<span class="provider-sigil" aria-hidden="true">✦</span><div><h3></h3><p></p><small>尚未连接</small></div><button type="button">连接 ↗</button>';
     card.style.setProperty('--turn',index*59+'deg');
     card.querySelector('h3').textContent=name;card.querySelector('p').textContent=desc;
     card.dataset.provider=id;
-    card.querySelector('button').onclick=async()=>{
+    const action=card.querySelector('button');
+    if(pending){action.textContent='申请中';action.disabled=true;action.title='钉钉授权申请中';card.querySelector('small').textContent='未获得权限，申请中';}
+    action.onclick=async()=>{
       const dialog=document.createElement('dialog');
       dialog.className='connection-dialog';
       const heading=document.createElement('h2');heading.textContent='连接'+name;
@@ -73,6 +76,7 @@
       if(!Array.isArray(state.connections))throw Error('连接服务返回格式有误');
       connected=state.connections.filter(x=>x.status==='connected' && providers.some(p=>p[0]===x.provider));
       for(const card of cards.children) {
+        if(card.dataset.provider==='dingtalk'){card.classList.remove('is-connected');card.querySelector('small').textContent='未获得权限，申请中';continue;}
         const item=connected.find(x=>x.provider===card.dataset.provider);
         card.classList.toggle('is-connected',!!item);
         card.querySelector('small').textContent=item?'已连接 · '+(item.accountLabel||'授权成功'):'尚未连接';
