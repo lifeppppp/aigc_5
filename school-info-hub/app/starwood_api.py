@@ -1,5 +1,6 @@
 """星木（晨光序曲）页面与接口：静态页挂在 /starwood，问答复用百炼中转。"""
 import asyncio
+import hashlib
 import io
 import json
 import re
@@ -9,7 +10,7 @@ from typing import Optional
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -541,9 +542,31 @@ async def extract(request: Request, filename: str):
     return {'items': parse_items(answer, text)}
 
 
+
+def versioned_starwood_html(front):
+    text = (front / 'index.html').read_text(encoding='utf-8-sig')
+
+    def version_asset(match):
+        asset = front / match.group(2)
+        if not asset.is_file():
+            return match.group(0)
+        version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        return match.group(1) + match.group(2) + '?v=' + version + '"'
+
+    return re.sub(r'((?:src|href)=")([A-Za-z0-9_.-]+\.(?:js|css))(?:\?[^"]*)?"',
+                  version_asset, text)
+
+
 def install(app):
     app.include_router(router)
     root = Path(__file__).resolve().parent
+
+    @app.api_route('/starwood/', methods=['GET', 'HEAD'], include_in_schema=False)
+    @app.api_route('/starwood/index.html', methods=['GET', 'HEAD'], include_in_schema=False)
+    def starwood_home():
+        return HTMLResponse(versioned_starwood_html(root / 'starwood'),
+                            headers={'Cache-Control': 'no-store'})
+
     app.mount('/starwood', StaticFiles(directory=root / 'starwood', html=True), name='starwood')
     app.mount('/legacy', StaticFiles(directory=root / 'static', html=True), name='legacy')
 
