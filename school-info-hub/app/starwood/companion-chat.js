@@ -158,6 +158,10 @@
       input.focus({preventScroll:true});
     }
   };
+  // Chat entry points must work independently of visual-effect initialization.
+  opener.onclick = () => window.StarwoodChat.open();
+  mascot.onclick = () => window.StarwoodChat.open();
+
   form.onsubmit = event => {event.preventDefault();submit(input.value);};
   input.addEventListener('keydown', event => {
     if(event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
